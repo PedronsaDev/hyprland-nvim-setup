@@ -10,7 +10,8 @@
 -- https://wiki.hypr.land/Configuring/
 
 -- We add the `lua` folder to the package path so require can find the modules easily
-package.path = package.path .. ";/home/pedronsa/.config/hypr/lua/?.lua"
+local home_dir = os.getenv("HOME") or ""
+package.path = package.path .. ";" .. home_dir .. "/.config/hypr/lua/?.lua;" .. home_dir .. "/.config/hypr/lua/?/init.lua"
 
 --===========================================================
 

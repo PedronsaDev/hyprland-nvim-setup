@@ -84,7 +84,7 @@ source $ZSH/oh-my-zsh.sh
 
 export EDITOR="nvim"
 
-export PATH="$PATH:/home/pedronsa/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
@@ -118,6 +118,6 @@ export PATH="$PATH:/home/pedronsa/.local/bin"
 source ~/powerlevel10k/powerlevel10k.zsh-theme
 
 # Created by `pipx` on 2026-06-03 19:58:16
-export PATH="$PATH:/home/pedronsa/.local/bin"
+export PATH="$PATH:$HOME/.local/bin"
 
 

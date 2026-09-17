@@ -133,6 +133,7 @@ return {
           },
           },
         cmake = {},
+        taplo = {},
         lua_ls = {
           on_init = function(client)
             if client.workspace_folders then
@@ -169,6 +170,7 @@ return {
       vim.list_extend(ensure_installed, {
         'clang-format',
         'stylua',
+        'taplo',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -216,6 +218,8 @@ return {
         lua = { 'stylua' },
         c = { 'clang-format' },
         cpp = { 'clang-format' },
+        rust = { 'rustfmt', lsp_format = 'fallback' },
+        toml = { 'taplo', lsp_format = 'fallback' },
       },
       formatters = {
         ['clang-format'] = {

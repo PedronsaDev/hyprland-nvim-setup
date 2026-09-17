@@ -7,8 +7,8 @@ allow_images=false
 # Make the search bar look like your custom terminal prompt
 prompt=>
 
-# Set the default terminal to foot
-term=foot
+# Set the default terminal to alacritty
+term=alacritty
 
 # Structural settings: fixed width, 10 lines max, centered
 width=400

@@ -34,5 +34,11 @@ hl.bind(_G.mainMod .. " + V", hl.dsp.exec_cmd("sh -c 'cliphist list | fuzzel -d 
 -- Force Close Application
 hl.bind(_G.mainMod .. " + C", hl.dsp.window.close())
 
--- Open SDDM (or exit)
+-- Power Menu (Shutdown, Reboot, Suspend, Lock, Logout)
+hl.bind(_G.mainMod .. " + ESCAPE", hl.dsp.exec_cmd(_G.powermenu))
+hl.bind(_G.mainMod .. " + BackSpace", hl.dsp.exec_cmd(_G.powermenu))
+hl.bind(_G.mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(_G.powermenu))
+
+-- Exit Hyprland
 hl.bind(_G.mainMod .. " + M", hl.dsp.exit())
+
