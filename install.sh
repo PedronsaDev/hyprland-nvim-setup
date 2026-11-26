@@ -58,7 +58,7 @@ echo "=========================================================="
 if [ "$SKIP_PACKAGES" = false ]; then
     if command -v pacman >/dev/null 2>&1; then
         echo ""
-        echo "[1/6] Installing system packages and dependencies..."
+        echo "[1/7] Installing system packages and dependencies..."
 
         PACKAGES=(
             # Base & Download Tools
@@ -73,6 +73,7 @@ if [ "$SKIP_PACKAGES" = false ]; then
             hyprlock
             hyprpaper
             hyprshot
+            hyprshutdown
             hyprpolkitagent
             xdg-desktop-portal-hyprland
             xdg-desktop-portal-gtk
@@ -325,8 +326,8 @@ if command -v nvim >/dev/null 2>&1; then
     nvim --headless "+Lazy! sync" +qa || true
     echo "  Neovim plugins synchronized."
     # Ensure blink.cmp has high-performance Rust SIMD fuzzy matching binary
-    BLINK_TARGET="$USER_HOME/.local/share/nvim/lazy/blink.cmp/target/release"
-    if [ -d "$USER_HOME/.local/share/nvim/lazy/blink.cmp" ] && [ ! -f "$BLINK_TARGET/libblink_cmp_fuzzy.so" ]; then
+    BLINK_TARGET="$TARGET_HOME/.local/share/nvim/lazy/blink.cmp/target/release"
+    if [ -d "$TARGET_HOME/.local/share/nvim/lazy/blink.cmp" ] && [ ! -f "$BLINK_TARGET/libblink_cmp_fuzzy.so" ]; then
         echo "  Downloading native Rust SIMD binary for blink.cmp..."
         mkdir -p "$BLINK_TARGET"
         curl -fsSL -o "$BLINK_TARGET/libblink_cmp_fuzzy.so" "https://github.com/Saghen/blink.cmp/releases/download/v1.10.2/x86_64-unknown-linux-gnu.so" 2>/dev/null || true

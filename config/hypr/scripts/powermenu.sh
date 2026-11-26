@@ -24,10 +24,14 @@ case "$CHOICE" in
         ;;
     *"Lock")
         if command -v hyprlock >/dev/null 2>&1; then
-            hyprlock
+            hyprlock --config "$HOME/.config/hypr/utilities/hyprlock.conf"
         fi
         ;;
     *"Logout")
-        hyprctl dispatch exit
+        if command -v hyprshutdown >/dev/null 2>&1; then
+            hyprshutdown
+        else
+            hyprctl dispatch 'hl.dsp.exit()'
+        fi
         ;;
 esac

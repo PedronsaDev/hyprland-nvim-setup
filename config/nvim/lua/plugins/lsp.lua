@@ -31,23 +31,9 @@ return {
         },
         float = {
           border = 'single',
-          source = 'always',
+          source = true,
         },
       })
-      -- Define sharp borders for LSP floating windows without using deprecated vim.lsp.with
-      local orig_hover = vim.lsp.handlers['textDocument/hover']
-      vim.lsp.handlers['textDocument/hover'] = function(err, result, ctx, config)
-        config = config or {}
-        config.border = 'single'
-        return orig_hover(err, result, ctx, config)
-      end
-
-      local orig_sig = vim.lsp.handlers['textDocument/signatureHelp']
-      vim.lsp.handlers['textDocument/signatureHelp'] = function(err, result, ctx, config)
-        config = config or {}
-        config.border = 'single'
-        return orig_sig(err, result, ctx, config)
-      end
 
       -- Suppress false-positive Unity warnings (unused event methods & serialized fields)
       local ignored_unity_codes = {
@@ -111,7 +97,7 @@ return {
 
           local map = function(keys, func, desc, mode)
             mode = mode or 'n'
-            vim.keymap.set(mode, keys, func, { buffer = buf, desc = 'LSP: ' .. desc })
+            vim.keymap.set(mode, keys, func, { buf = buf, desc = 'LSP: ' .. desc })
           end
 
           -- Standard LSP mappings
@@ -148,13 +134,13 @@ return {
           if client and client:supports_method('textDocument/documentHighlight', buf) then
             local highlight_augroup = vim.api.nvim_create_augroup('custom-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-              buffer = buf,
+              buf = buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.document_highlight,
             })
 
             vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-              buffer = buf,
+              buf = buf,
               group = highlight_augroup,
               callback = vim.lsp.buf.clear_references,
             })
@@ -163,7 +149,7 @@ return {
               group = vim.api.nvim_create_augroup('custom-lsp-detach', { clear = true }),
               callback = function(event2)
                 vim.lsp.buf.clear_references()
-                vim.api.nvim_clear_autocmds { group = 'custom-lsp-highlight', buffer = event2.buf }
+                vim.api.nvim_clear_autocmds { group = 'custom-lsp-highlight', buf = event2.buf }
               end,
             })
           end

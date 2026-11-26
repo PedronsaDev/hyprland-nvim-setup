@@ -14,19 +14,20 @@ return {
     opts = {},
   },
 
-  -- Diagnostics Panel (Trouble)
+  -- Diagnostics Panel (Trouble v3)
   {
     'folke/trouble.nvim',
-    version = 'v2.*',
+    version = '^3',
+    cmd = 'Trouble',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
-    opts = { use_diagnostic_signs = true },
+    opts = {},
     keys = {
-      { '<leader>xx', '<cmd>TroubleToggle<CR>', desc = 'Diagnostics (Trouble)' },
-      { '<leader>xw', '<cmd>TroubleToggle workspace_diagnostics<CR>', desc = 'Workspace Diagnostics' },
-      { '<leader>xd', '<cmd>TroubleToggle document_diagnostics<CR>', desc = 'Document Diagnostics' },
-      { '<leader>xl', '<cmd>TroubleToggle loclist<CR>', desc = 'Location List' },
-      { '<leader>xq', '<cmd>TroubleToggle quickfix<CR>', desc = 'Quickfix List' },
-      { 'gR', '<cmd>TroubleToggle lsp_references<CR>', desc = 'LSP References (Trouble)' },
+      { '<leader>xx', '<cmd>Trouble diagnostics toggle<CR>', desc = 'Diagnostics (Trouble)' },
+      { '<leader>xw', '<cmd>Trouble diagnostics toggle<CR>', desc = 'Workspace Diagnostics' },
+      { '<leader>xd', '<cmd>Trouble diagnostics toggle filter.buf=0<CR>', desc = 'Document Diagnostics' },
+      { '<leader>xl', '<cmd>Trouble loclist toggle<CR>', desc = 'Location List' },
+      { '<leader>xq', '<cmd>Trouble qflist toggle<CR>', desc = 'Quickfix List' },
+      { 'gR', '<cmd>Trouble lsp_references toggle<CR>', desc = 'LSP References (Trouble)' },
     },
   },
 

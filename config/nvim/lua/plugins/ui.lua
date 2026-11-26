@@ -37,7 +37,7 @@ return {
       local theme_json_path = vim.fn.expand("~/.config/theme.json")
       local json_ok, theme_data = pcall(function()
         local content = table.concat(vim.fn.readfile(theme_json_path), "\n")
-        return vim.fn.json_decode(content)
+        return vim.json.decode(content)
       end)
 
       local lualine_theme = 'auto'
@@ -142,7 +142,7 @@ return {
       lsp = {
         override = {
           ['vim.lsp.util.convert_input_to_markdown_lines'] = true,
-          ['vim.lsp.util.stylize_markdown'] = true,
+          -- Note: vim.lsp.util.stylize_markdown is deprecated in Neovim 0.12+ (uses native treesitter)
         },
       },
       presets = {

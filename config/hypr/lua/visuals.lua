@@ -2,10 +2,9 @@
 --- VISUALS ---
 -----------------
 
--- Refer to https://wiki.hypr.land/Configuring/Variables/
+-- Refer to https://wiki.hypr.land/configuring/core/config-options/
 
 hl.config({
-	-- https://wiki.hypr.land/Configuring/Variables/#general
 	general = {
 		gaps_in = 5,
 		gaps_out = 10,
@@ -17,7 +16,6 @@ hl.config({
 		layout = "master",
 	},
 
-	-- https://wiki.hypr.land/Configuring/Variables/#decoration
 	decoration = {
 		rounding = 5,
 		rounding_power = 2,
@@ -33,7 +31,6 @@ hl.config({
 			color = _G.colors.background,
 		},
 
-		-- https://wiki.hypr.land/Configuring/Variables/#blur
 		blur = {
 			enabled = false,
 			size = 3,
@@ -42,17 +39,16 @@ hl.config({
 		},
 	},
 
-	-- https://wiki.hypr.land/Configuring/Variables/#animations
 	animations = {
 		enabled = false,
 	},
 
-	-- See https://wiki.hypr.land/Configuring/Dwindle-Layout/ for more
+	-- See https://wiki.hypr.land/configuring/layouts/dwindle-layout/
 	dwindle = {
-		preserve_split = true, -- You probably want this
+		preserve_split = true,
 	},
 
-	-- See https://wiki.hypr.land/Configuring/Master-Layout/ for more
+	-- See https://wiki.hypr.land/configuring/layouts/master-layout/
 	master = {
 		allow_small_split = true,
 		special_scale_factor = 0.95,
@@ -61,31 +57,39 @@ hl.config({
 		new_on_top = false,
 		new_on_active = "none",
 		orientation = "left",
-		-- inherit_fullscreen = true,
 		smart_resizing = true,
 		drop_at_cursor = true,
 	},
 
-	-- https://wiki.hypr.land/Configuring/Variables/#misc
+	-- See https://wiki.hypr.land/configuring/layouts/scrolling-layout/
+	scrolling = {
+		fullscreen_on_one_column = true,
+	},
+
+	layers = {
+		allow_new_top_layers_over_existing_fullscreen = true,
+	},
+
 	misc = {
-		force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
-		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
+		force_default_wallpaper = 0, -- Disable anime mascot wallpapers
+		disable_hyprland_logo = true, -- Disable random hyprland logo / background
 		disable_watchdog_warning = true, -- Disable "started without start-hyprland" warning
 	},
 })
 
--- Default curves and animations, see https://wiki.hypr.land/Configuring/Advanced-and-Cool/Animations/
+-- Default curves and springs, see https://wiki.hypr.land/configuring/core/animations/
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 } } })
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
+hl.curve("easy", { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
 
--- Default animations
+-- Default animations (active when animations.enabled = true)
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
 hl.animation({ leaf = "border", enabled = true, speed = 5.39, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 4.79, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, bezier = "easeOutQuint", style = "popin 87%" })
+hl.animation({ leaf = "windows", enabled = true, speed = 4.79, spring = "easy" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.1, spring = "easy", style = "popin 87%" })
 hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.49, bezier = "linear", style = "popin 87%" })
 hl.animation({ leaf = "fadeIn", enabled = true, speed = 1.73, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.46, bezier = "almostLinear" })

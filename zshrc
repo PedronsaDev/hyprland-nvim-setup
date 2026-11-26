@@ -83,8 +83,6 @@ plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
 source $ZSH/oh-my-zsh.sh
 
 export EDITOR="nvim"
-
-export PATH="$PATH:$HOME/.local/bin"
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
@@ -117,11 +115,6 @@ export PATH="$PATH:$HOME/.local/bin"
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 source ~/powerlevel10k/powerlevel10k.zsh-theme
 
-# Created by `pipx` on 2026-06-03 19:58:16
-export PATH="$PATH:$HOME/.local/bin"
-
-
-
-# Unity CLI & .NET Tools
+# Local binaries, Unity CLI & .NET Tools
 case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 case ":${PATH}:" in *:"$HOME/.dotnet/tools":*) ;; *) export PATH="$PATH:$HOME/.dotnet/tools" ;; esac

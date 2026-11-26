@@ -3,14 +3,15 @@
 Custom, reproducible desktop workstation configuration for Arch Linux / CachyOS.
 
 Features:
-- **Hyprland** (modular Lua configuration)
+- **Hyprland 0.57+** (native modular Lua configuration)
 - **Waybar** & **Fuzzel** / **Wofi** application launcher
 - **Alacritty** (with **Kitty** & **Foot** support)
 - **ZSH** (Oh-My-Zsh + Powerlevel10k + plugins)
-- **Neovim** (Modern IDE with Lazy.nvim, LSP, Treesitter, Mason, Rustaceanvim, OmniSharp C#/Unity, Crates)
-- **Unity Engine Integration** (Hyprland window rules, single-instance Neovim launcher, decompiled source navigation)
+- **Neovim 0.12+** (Modern IDE with Lazy.nvim, native `vim.lsp.config`, `winborder`, Treesitter `main`, Mason, Rustaceanvim v9, Roslyn C#/Unity, Trouble v3, Crates)
+- **Unity Engine Integration** (Hyprland Lua window rules, single-instance Neovim launcher, Roslyn decompilation)
+- **Wayscriber** (Wayland screen annotation overlay & toggle script)
 - **Centralized Theme Engine** (`apply_theme.py` syncing colors across all desktop components)
-- **Yazi**, **Btop**, **Dunst**, and **Adwaita** cursor
+- **Yazi 26+**, **Btop**, **Dunst 1.13+**, and **Adwaita** cursor
 
 ---
 
@@ -63,7 +64,7 @@ cd ~/hyprland-nvim-setup
 | :--- | :--- |
 | **System Packages** | Hyprland ecosystem, audio stack (`pipewire`, `wireplumber`), Wayland portals, fonts (`Terminess`, `JetBrains Mono`, `Meslo`), tools (`ripgrep`, `fd`, `fzf`, `yazi`, `btop`, `neovim`), apps (`firefox`, `dolphin`, `discord`) |
 | **Shell & Terminal** | Oh-My-Zsh, Powerlevel10k prompt, `zsh-autosuggestions`, `zsh-syntax-highlighting`, sets ZSH as default shell |
-| **Dotfiles Symlinks** | Symlinks `~/.config/{hypr,waybar,wofi,nvim,alacritty,yazi,dunst,fontconfig,fuzzel,btop,kitty,foot}` and `~/.zshrc`, `~/.p10k.zsh` |
+| **Dotfiles Symlinks** | Symlinks `~/.config/{hypr,waybar,wofi,nvim,alacritty,yazi,dunst,fontconfig,fuzzel,btop,kitty,foot,wayscriber}` and `~/.zshrc`, `~/.p10k.zsh` |
 | **Theme Engine** | Runs `apply_theme.py` to regenerate styles and color schemes from `theme.json` |
 | **Fonts & Cursor** | Rebuilds font cache (`fc-cache -f`) and sets Adwaita cursor |
 | **Neovim Plugins** | Headless bootstrap of all Neovim plugins via `Lazy! sync` |
@@ -117,8 +118,7 @@ This setup provides out-of-the-box support for developing with Unity on Hyprland
 Modal dialogs (Color Picker, Project Settings, Preferences, "Hold On", "Importing...") and Unity Hub are automatically set to float to prevent XWayland tiling bugs.
 
 ### 2. Neovim C# & Unity Intellisense
-- **OmniSharp**: Managed via Mason with Roslyn analyzers and autocomplete enabled.
-- **Decompiled Source Navigation**: Powered by `omnisharp-extended-lsp.nvim`. Pressing `grd` or `<F12>` on Unity types (`MonoBehaviour`, `Transform`, `GameObject`) decompiles the underlying `UnityEngine.dll` on the fly.
+- **Roslyn Language Server (`roslyn_ls`)**: Native .NET Roslyn LSP installed via `dotnet tool install -g roslyn-language-server --prerelease` with Unity false-positive diagnostic filtering and decompiled source navigation (`grd` / `<F12>`).
 - **Autoformatting**: `csharpier` integrated with `conform.nvim` (`<leader>f` or format-on-save).
 
 ### 3. Unity External Script Editor Setup

@@ -99,7 +99,7 @@ def generate_yazi_toml(theme):
             template = string.Template(f.read())
         
         # Add hash prefix for TOML template
-        theme_hashed = {k: f"#{v}" for k, v in theme.items() if k not in ["name", "nvim_theme"]}
+        theme_hashed = {k: f"#{v}" for k, v in theme.items() if k not in ["name", "nvim_theme", "nvim_plugin"]}
         
         output = template.safe_substitute(theme_hashed)
         

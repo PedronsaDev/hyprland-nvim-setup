@@ -1,167 +1,72 @@
 # Hyprland Configuration
 
-This is a modular and organized Hyprland window manager configuration made by pedronsadev.
+Modular **Hyprland 0.57+** native Lua configuration by `pedronsadev`.
+
+> **Note:** Hyprland 0.57 removed legacy `.conf` (`hyprlang`) support for the main compositor config. All compositor configuration now lives in `hyprland.lua` and `lua/`.
 
 ## Directory Structure
 
-```
+```text
 ~/.config/hypr/
-├── hyprland.conf           # Main configuration file (entry point)
-├── config/
-│   ├── monitors.conf       # Monitor/display configuration
-│   ├── variables.conf      # Environment variables and aliases
-│   ├── autostart.conf      # Programs to start automatically
-│   ├── environment.conf    # Environment variables
-│   ├── visuals.conf        # Visual settings (colors, animations, etc.)
-│   ├── permissions.conf    # Portal permissions
-│   ├── keybinds/           # Keybinding configurations
-│   │   ├── applications.conf   # App launcher shortcuts
-│   │   ├── windows.conf        # Window management bindings
-│   │   ├── workspaces.conf     # Workspace navigation bindings
-│   │   └── media.conf          # Media control & brightness bindings
-│   └── rules/              # Input and window rules
-│       ├── input.conf      # Input device settings
-│       └── window-rules.conf   # Window-specific rules
-└── utilities/              # Utility configurations
-    ├── hypridle.conf       # Idle timeout and lock settings
-    ├── hyprlock.conf       # Lock screen styling
-    └── hyprpaper.conf      # Wallpaper configuration
+├── hyprland.lua                # Main Lua configuration entry point
+├── lua/
+│   ├── variables.lua           # Application variables and modifiers (_G.*)
+│   ├── colors.lua              # Centralized theme loader (~/.config/theme.lua)
+│   ├── monitors.lua            # Monitor & workspace-to-monitor rules
+│   ├── autostart.lua           # Startup processes (hl.on("hyprland.start", ...))
+│   ├── environment.lua         # Environment variables (hl.env)
+│   ├── visuals.lua             # Look & feel, layouts, curves, animations
+│   ├── permissions.lua         # Portal / screencopy permissions
+│   ├── keybinds/
+│   │   ├── applications.lua    # App launchers, screenshot, clipboard, powermenu
+│   │   ├── windows.lua         # Focus, movement, float, fullscreen, mouse drag
+│   │   ├── workspaces.lua      # Workspaces 1-10, scratchpad, cycling
+│   │   └── media.lua           # Volume, brightness, MPRIS playback
+│   └── rules/
+│       ├── input.lua           # Keyboard, mouse, touchpad, cursor settings
+│       └── window-rules.lua    # Window rules (XWayland fixes, Unity dialogs, etc.)
+├── scripts/
+│   └── powermenu.sh            # Fuzzel-based power menu
+└── utilities/
+    ├── hypridle.conf           # Idle timeout & DPMS rules
+    ├── hyprlock.conf           # Lock screen styling
+    └── hyprpaper.conf          # Wallpaper configuration (v0.8+ block syntax)
 ```
 
-## Configuration Files
+## Key Bindings (`SUPER`)
 
-### Core Files
+### Applications
+- `Super + Q` — Terminal (`alacritty`)
+- `Super + E` — File Manager (`dolphin`)
+- `Super + Space` — Application Launcher (`fuzzel`)
+- `Super + B` — Web Browser (`firefox`)
+- `Super + D` — Communications (`discord`)
+- `Super + R` — Reload Waybar
+- `Super + Shift + S` — Region Screenshot (`hyprshot`)
+- `Super + A` / `Super + Shift + A` — Screen Annotation (`wayscriber` / freeze)
+- `Super + Y` — Terminal File Manager (`yazi`)
+- `Super + V` — Clipboard History (`cliphist` + `fuzzel`)
+- `Super + Escape` / `Super + BackSpace` / `Super + Shift + E` — Power Menu
+- `Super + C` — Close active window
+- `Super + M` — Exit Hyprland (`hyprshutdown` / `hl.dsp.exit()`)
 
-- **hyprland.conf**: Main entry point that sources all configuration files
-- **config/monitors.conf**: Monitor setup, resolution, refresh rate, positioning
-- **config/variables.conf**: Application variables ($terminal, $browser, $menu, etc.)
-- **config/autostart.conf**: Programs that launch on startup
-- **config/environment.conf**: Environment variables
-- **config/visuals.conf**: Animations, colors, decorations, gaps, etc.
-- **config/permissions.conf**: XDG portal permissions
+### Windows & Workspaces
+- `Super + Return` — Fullscreen
+- `Super + F` — Toggle floating
+- `Super + P` — Pseudo-tile
+- `Super + J` — Cycle master orientation
+- `Super + Arrow Keys` — Move focus
+- `Super + Shift + Arrow Keys` — Move window
+- `Super + 1-9, 0` — Switch workspace 1-10
+- `Super + Shift + 1-9, 0` — Move window to workspace 1-10
+- `Super + W` / `Super + Shift + W` — Toggle / move to `magic` scratchpad
+- `Super + Tab` — Switch to previous workspace
+- `Super + Ctrl + Left/Right` — Relative workspace navigation
 
-### Keybindings
+## Useful Commands (Hyprland 0.57+)
 
-Keybindings are organized by function for easy management:
-
-- **applications.conf**: Terminal, file manager, browser, launcher shortcuts
-- **windows.conf**: Focus movement, window manipulation, floating, fullscreen
-- **workspaces.conf**: Workspace switching and window movement between workspaces
-- **media.conf**: Volume, brightness, and media player controls
-
-### Rules
-
-- **input.conf**: Keyboard layout, mouse sensitivity, touchpad settings, per-device configs
-- **window-rules.conf**: Window-specific rules, floating rules, workspace assignments
-
-### Utilities
-
-- **hypridle.conf**: Idle timeout before lock screen activation
-- **hyprlock.conf**: Lock screen appearance and styling
-- **hyprpaper.conf**: Wallpaper configuration
-
-## Key Bindings
-
-### Applications ($mainMod = Super/Windows Key)
-
-- `Super + Q` - Terminal
-- `Super + E` - File Manager
-- `Super + Space` - Application Launcher
-- `Super + B` - Web Browser
-- `Super + D` - Communications App
-- `Super + R` - Reload Waybar
-- `Super + Shift + S` - Screenshot
-- `Super + Y` - File Manager (alternative)
-- `Super + V` - Clipboard History
-
-### Window Management
-
-- `Super + C` - Kill active window
-- `Super + M` - Exit/Shutdown
-- `Super + Return` - Fullscreen
-- `Super + P` - Pseudo tiling
-- `Super + J` - Cycle layout
-- `Super + F` - Toggle floating
-- `Super + Arrow Keys` - Move focus
-- `Super + Shift + Arrow Keys` - Move window
-
-### Workspaces
-
-- `Super + 1-9` - Switch to workspace
-- `Super + 0` - Switch to workspace 10
-- `Super + Shift + 1-9` - Move window to workspace
-- `Super + W` - Toggle scratchpad
-- `Super + Mouse Wheel` - Cycle workspaces
-
-### Media
-
-- `XF86AudioRaiseVolume` / `XF86AudioLowerVolume` - Volume control
-- `XF86AudioMute` - Mute/unmute
-- `XF86MonBrightnessUp` / `XF86MonBrightnessDown` - Brightness
-- `XF86AudioPlay` / `XF86AudioNext` / `XF86AudioPrev` - Media control
-
-## Customization
-
-### Adding New Keybindings
-
-1. Edit the appropriate file in `config/keybinds/`
-2. Follow the existing syntax and add your binding
-3. Reload Hyprland with `hyprctl reload`
-
-### Modifying Window Rules
-
-Edit `config/rules/window-rules.conf` to add rules for specific applications.
-
-### Changing Visual Settings
-
-Edit `config/visuals.conf` for colors, animations, gaps, borders, etc.
-
-### Adding Auto-start Programs
-
-Add new programs to `config/autostart.conf` with the exec directive.
-
-### Wallpaper Configuration
-
-Edit `utilities/hyprpaper.conf` to change wallpaper settings.
-
-## Requirements
-
-- Hyprland window manager
-- wpctl (for volume control)
-- brightnessctl (for brightness control)
-- playerctl (for media control)
-- wofi (for application launcher)
-- cliphist (for clipboard history)
-
-Optional:
-- Waybar (for taskbar)
-- hyprlock (for lock screen)
-- hypridle (for idle management)
-- hyprpaper (for wallpaper)
-
-## Tips
-
-1. **Reload Configuration**: Use `hyprctl reload` to reload all settings
-2. **Test Changes**: Use `hyprctl dispatch` to test keybindings before reloading
-3. **Monitor Details**: Check `hyprctl monitors` to see monitor information
-4. **Window Info**: Use `hyprctl activewindow` to get active window class for rules
-5. **Documentation**: Check [Hyprland Wiki](https://wiki.hypr.land) for detailed configuration options
-
-## Debugging
-
-If something isn't working:
-
-1. Check the Hyprland logs: `journalctl --user -u hyprland -f`
-2. Verify syntax in modified files
-3. Test individual commands with `hyprctl dispatch`
-4. Check that all sourced files exist and are readable
-
-## Resources
-
-- [Hyprland Wiki](https://wiki.hypr.land)
-- [Hyprland GitHub](https://github.com/hyprwm/Hyprland)
-- [Configuration Reference](https://wiki.hypr.land/Configuring/Keywords/)
-
----
-
-Made with ❤️ by pedronsadev
+- `hyprctl reload` — Reload Lua configuration
+- `hyprctl configerrors` — Show any configuration errors
+- `hyprctl eval 'hl.config({ general = { border_size = 4 } })'` — Live-evaluate Lua config
+- `hyprctl dispatch 'hl.dsp.window.float({ action = "toggle" })'` — Call a Lua dispatcher
+- `hyprctl monitors` / `hyprctl activewindow` / `hyprctl clients` — Inspect state

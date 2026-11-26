@@ -43,6 +43,6 @@ hl.bind(_G.mainMod .. " + ESCAPE", hl.dsp.exec_cmd(_G.powermenu))
 hl.bind(_G.mainMod .. " + BackSpace", hl.dsp.exec_cmd(_G.powermenu))
 hl.bind(_G.mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(_G.powermenu))
 
--- Exit Hyprland
-hl.bind(_G.mainMod .. " + M", hl.dsp.exit())
+-- Exit Hyprland (prefer hyprshutdown if installed)
+hl.bind(_G.mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 

@@ -36,9 +36,9 @@ if [ -S "$SOCKET" ]; then
             ESCAPED_FILE=$(printf '%s' "$FILE" | sed "s/'/''/g")
             nvim --server "$SOCKET" --remote-send "<Esc>:edit ${ESCAPED_FILE}<CR>:${LINE}<CR>0${COL}|"
         fi
-        # Focus the terminal window in Hyprland
+        # Focus the terminal window in Hyprland (0.57+ Lua dispatcher syntax)
         if command -v hyprctl >/dev/null 2>&1; then
-            hyprctl dispatch focuswindow "class:^(Alacritty|kitty|foot)$" >/dev/null 2>&1 || true
+            hyprctl dispatch 'hl.dsp.focus({ window = "class:^(Alacritty|kitty|foot)$" })' >/dev/null 2>&1 || true
         fi
         exit 0
     else

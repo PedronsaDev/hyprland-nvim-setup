@@ -1,3 +1,4 @@
+#:schema https://yazi-rs.github.io/schemas/theme.json
 # ~/.config/yazi/theme.toml
 
 [mgr]
@@ -7,26 +8,28 @@ cwd = { fg = "${accent}" } # Accent
 find_keyword  = { fg = "${yellow}" } # Yellow
 find_position = { fg = "${magenta}", bg = "reset" } # Magenta
 
+# Marker
+marker_copied   = { fg = "${green}", bg = "${green}" } # Green
+marker_cut      = { fg = "${red}", bg = "${red}" } # Red
+marker_marked   = { fg = "${cyan}", bg = "${cyan}" } # Cyan
+marker_selected = { fg = "${yellow}", bg = "${yellow}" } # Yellow
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "${muted}" }
+
 [indicator]
 parent  = { fg = "${background}", bg = "${muted}" }
 current = { fg = "${background}", bg = "${accent}", bold = true }
 preview = { underline = true }
-
-# Marker
-marker_copied   = { fg = "${green}", bg = "${green}" } # Green
-marker_cut      = { fg = "${red}", bg = "${red}" } # Red
-marker_selected = { fg = "${cyan}", bg = "${cyan}" } # Cyan
-
-[border]
-type = "plain"
-style  = { fg = "${muted}" }
+padding = { open = " ", close = " " }
 
 [tabs]
-# Tab - Now uses Accent for the active tab
-active   = { fg = "${background}", bg = "${accent}" }
-inactive = { fg = "${foreground}", bg = "${muted}" }
-
-
+# Tab - Uses Accent for the active tab
+active    = { fg = "${background}", bg = "${accent}", bold = true }
+inactive  = { fg = "${foreground}", bg = "${muted}" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
 
 [status]
 # Flat rectangular spacers to match our retro look (no rounded capsules)
@@ -55,7 +58,7 @@ select_alt  = { fg = "${foreground}", bg = "${muted}" }
 unset_main  = { fg = "${background}", bg = "${magenta}", bold = true }
 unset_alt   = { fg = "${foreground}", bg = "${muted}" }
 
-[select]
+[pick]
 border   = { fg = "${muted}" }
 active   = { fg = "${accent}", bold = true }
 inactive = { fg = "${foreground}" }
@@ -63,17 +66,18 @@ inactive = { fg = "${foreground}" }
 [input]
 border   = { fg = "${muted}" } # Muted border
 title    = { fg = "${accent}", bold = true }
-value    = { fg = "${foreground}", bg = "${background}" } # Explicit dark bg, light text (Fixes invisible text)
+value    = { fg = "${foreground}", bg = "${background}" } # Explicit dark bg, light text
 selected = { fg = "${background}", bg = "${accent}", bold = true } # Dark text on Accent bg
 
-[completion]
+[cmp]
 border   = { fg = "${muted}" } # Muted border
 active   = { fg = "${background}", bg = "${accent}", bold = true } # Dark text on Accent bg
 inactive = { fg = "${foreground}", bg = "${background}" }
 
 [which]
+border          = { fg = "${muted}" }
 mask            = { bg = "${background}" } # Explicit dark background to prevent bleed-through
-bin             = { fg = "${accent}", bold = true } # The key to press (Accent)
+cand            = { fg = "${accent}", bold = true } # The key to press (Accent)
 rest            = { fg = "${foreground}" } # The action description (White)
 desc            = { fg = "${magenta}" }
 separator       = " -> " # Raw ASCII arrow
@@ -81,23 +85,16 @@ separator_style = { fg = "${muted}" }
 
 [filetype]
 rules = [
-    # Directories
-    { mime = "inode/directory", fg = "${accent}" }, # Accent
-
     # Executables and Scripts
-    { mime = "application/*executable", fg = "${green}" }, # Green
+    { url = "*", is = "exec", fg = "${green}" },
     { url = "*.sh", fg = "${green}" },
     { url = "*.py", fg = "${green}" },
     { url = "*.lua", fg = "${green}" },
 
     # Archives
-    { mime = "application/zip", fg = "${magenta}" }, # Magenta
-    { mime = "application/gzip", fg = "${magenta}" },
-    { mime = "application/x-tar", fg = "${magenta}" },
-    { mime = "application/x-bzip*", fg = "${magenta}" },
-    { mime = "application/x-7z-compressed", fg = "${magenta}" },
+    { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive}", fg = "${magenta}" },
 
-    # Fallback
+    # Directories & Fallback
     { url = "*/", fg = "${accent}" }, # Directories
     { url = "*", fg = "${foreground}" }, # Default foreground
 ]

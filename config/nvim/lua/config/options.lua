@@ -30,6 +30,10 @@ vim.opt.cursorline = true
 vim.opt.scrolloff = 10
 vim.opt.confirm = true
 
+-- Native floating window & popup menu borders (Neovim 0.11/0.12+)
+vim.o.winborder = 'single'
+vim.o.pumborder = 'single'
+
 -- Split windows
 vim.opt.splitright = true
 vim.opt.splitbelow = true

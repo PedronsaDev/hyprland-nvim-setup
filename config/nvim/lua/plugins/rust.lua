@@ -3,19 +3,18 @@
 -- and Crates.nvim for Cargo.toml dependency management
 
 return {
-  -- Comprehensive Rust Development Plugin (Rustaceanvim)
+  -- Comprehensive Rust Development Plugin (Rustaceanvim v9+ for Neovim >= 0.12)
   {
     'mrcjkb/rustaceanvim',
-    version = '^5',
+    version = '^9',
     lazy = false,
-    ft = { 'rust' },
     init = function()
       -- Configure rustaceanvim before it loads
       vim.g.rustaceanvim = {
         server = {
           on_attach = function(client, bufnr)
             local map = function(keys, func, desc)
-              vim.keymap.set('n', keys, func, { buffer = bufnr, desc = 'Rust: ' .. desc })
+              vim.keymap.set('n', keys, func, { buf = bufnr, desc = 'Rust: ' .. desc })
             end
 
             -- Rust specific actions
@@ -65,19 +64,17 @@ return {
           },
         },
         dap = {
-          adapter = (function()
-            local has_mason_registry, mason_registry = pcall(require, 'mason-registry')
-            if has_mason_registry and mason_registry.has_package('codelldb') then
-              local codelldb = mason_registry.get_package('codelldb')
-              if codelldb:is_installed() then
-                local extension_path = codelldb:get_install_path() .. '/extension/'
-                local codelldb_path = extension_path .. 'adapter/codelldb'
-                local liblldb_path = extension_path .. 'lldb/lib/liblldb' .. (jit.os == 'Windows' and '.dll' or '.so')
-                return require('rustaceanvim.config').get_codelldb_adapter(codelldb_path, liblldb_path)
-              end
+          adapter = function()
+            -- Mason v2+ installs packages under $MASON/packages/ (get_install_path was removed in v2)
+            local mason_root = vim.env.MASON or (vim.fn.stdpath('data') .. '/mason')
+            local extension_path = mason_root .. '/packages/codelldb/extension/'
+            local codelldb_path = extension_path .. 'adapter/codelldb'
+            local liblldb_path = extension_path .. 'lldb/lib/liblldb' .. (jit.os == 'Windows' and '.dll' or '.so')
+            if vim.uv.fs_stat(codelldb_path) then
+              return require('rustaceanvim.config').get_codelldb_adapter(codelldb_path, liblldb_path)
             end
             return nil
-          end)(),
+          end,
         },
       }
     end,
@@ -103,7 +100,7 @@ return {
         pattern = 'Cargo.toml',
         callback = function(event)
           local bmap = function(keys, func, desc)
-            vim.keymap.set('n', keys, func, { buffer = event.buf, desc = 'Crates: ' .. desc })
+            vim.keymap.set('n', keys, func, { buf = event.buf, desc = 'Crates: ' .. desc })
           end
 
           bmap('<leader>Ct', crates.toggle, '[T]oggle Info')

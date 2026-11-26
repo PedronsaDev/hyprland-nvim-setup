@@ -1,6 +1,6 @@
 [global]
     font = Terminus 12
-    allow_markup = yes
+    markup = full
     format = "<b>%s</b>\n%b"
     sort = yes
     indicate_hidden = yes
@@ -12,8 +12,8 @@
     hide_duplicate_count = false
     show_indicators = yes
     width = 300
-    height = 150
-    offset = 15x45
+    height = (0, 150)
+    offset = (15, 45)
     origin = top-right
     shrink = no
     transparency = 0
