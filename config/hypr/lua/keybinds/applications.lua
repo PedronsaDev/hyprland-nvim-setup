@@ -25,6 +25,10 @@ hl.bind(_G.mainMod .. " + R", hl.dsp.exec_cmd(_G.reload_waybar))
 -- Screenshot
 hl.bind(_G.mainMod .. " + SHIFT + S", hl.dsp.exec_cmd(_G.printSc))
 
+-- Screen Annotation (Wayscriber)
+hl.bind(_G.mainMod .. " + A", hl.dsp.exec_cmd(_G.wayscriber))
+hl.bind(_G.mainMod .. " + SHIFT + A", hl.dsp.exec_cmd(_G.wayscriber .. " --freeze"))
+
 -- File Manager (alternative)
 hl.bind(_G.mainMod .. " + Y", hl.dsp.exec_cmd(_G.uFm))
 

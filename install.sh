@@ -63,6 +63,7 @@ if [ "$SKIP_PACKAGES" = false ]; then
         PACKAGES=(
             # Base & Download Tools
             git
+            git-lfs
             curl
             wget
 
@@ -123,6 +124,12 @@ if [ "$SKIP_PACKAGES" = false ]; then
             python
             python-pynvim
             
+            # C# & Unity Engine Development Support
+            dotnet-sdk
+            mono
+            mono-msbuild
+            libxml2-legacy
+
             # Fonts
             ttf-terminus-nerd
             ttf-jetbrains-mono-nerd
@@ -232,8 +239,8 @@ if [ -f "$DOTFILES_DIR/p10k.zsh" ]; then
     ln -sf "$DOTFILES_DIR/p10k.zsh" "$TARGET_HOME/.p10k.zsh"
 fi
 
-# Symlink .config folders (Hyprland, Waybar, Wofi, Alacritty, Neovim, Dunst, Yazi, Fontconfig, Fuzzel, Btop, Kitty, Foot)
-FOLDERS=("hypr" "waybar" "wofi" "nvim" "alacritty" "yazi" "dunst" "fontconfig" "fuzzel" "btop" "kitty" "foot")
+# Symlink .config folders (Hyprland, Waybar, Wofi, Alacritty, Neovim, Dunst, Yazi, Fontconfig, Fuzzel, Btop, Kitty, Foot, Wayscriber)
+FOLDERS=("hypr" "waybar" "wofi" "nvim" "alacritty" "yazi" "dunst" "fontconfig" "fuzzel" "btop" "kitty" "foot" "wayscriber")
 
 for folder in "${FOLDERS[@]}"; do
     if [ -d "$DOTFILES_DIR/config/$folder" ]; then
@@ -254,6 +261,22 @@ done
 # Ensure helper scripts have execute permissions
 if [ -d "$DOTFILES_DIR/config/hypr/scripts" ]; then
     chmod +x "$DOTFILES_DIR/config/hypr/scripts/"*.sh 2>/dev/null || true
+fi
+
+# Symlink Unity script editor helper
+if [ -f "$DOTFILES_DIR/scripts/unity-nvim" ]; then
+    echo "  Symlinking Unity Neovim launcher (~/.local/bin/unity-nvim)..."
+    mkdir -p "$TARGET_HOME/.local/bin"
+    chmod +x "$DOTFILES_DIR/scripts/unity-nvim"
+    ln -sf "$DOTFILES_DIR/scripts/unity-nvim" "$TARGET_HOME/.local/bin/unity-nvim"
+fi
+
+# Symlink Wayscriber toggle helper
+if [ -f "$DOTFILES_DIR/scripts/wayscriber-toggle" ]; then
+    echo "  Symlinking Wayscriber toggle helper (~/.local/bin/wayscriber-toggle)..."
+    mkdir -p "$TARGET_HOME/.local/bin"
+    chmod +x "$DOTFILES_DIR/scripts/wayscriber-toggle"
+    ln -sf "$DOTFILES_DIR/scripts/wayscriber-toggle" "$TARGET_HOME/.local/bin/wayscriber-toggle"
 fi
 
 # Symlink centralized theme engine
@@ -285,6 +308,13 @@ if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true
 fi
 
+# Install .NET tools for C# and Unity support
+if command -v dotnet >/dev/null 2>&1; then
+    echo "  Installing/Updating .NET development tools (roslyn-language-server, csharpier)..."
+    dotnet tool install -g roslyn-language-server --prerelease 2>/dev/null || dotnet tool update -g roslyn-language-server --prerelease 2>/dev/null || true
+    dotnet tool install -g csharpier 2>/dev/null || dotnet tool update -g csharpier 2>/dev/null || true
+fi
+
 # ------------------------------------------------------------------------------
 # 6. Bootstrap Neovim Plugins
 # ------------------------------------------------------------------------------
@@ -294,6 +324,14 @@ if command -v nvim >/dev/null 2>&1; then
     echo "  Syncing Neovim plugins headlessly..."
     nvim --headless "+Lazy! sync" +qa || true
     echo "  Neovim plugins synchronized."
+    # Ensure blink.cmp has high-performance Rust SIMD fuzzy matching binary
+    BLINK_TARGET="$USER_HOME/.local/share/nvim/lazy/blink.cmp/target/release"
+    if [ -d "$USER_HOME/.local/share/nvim/lazy/blink.cmp" ] && [ ! -f "$BLINK_TARGET/libblink_cmp_fuzzy.so" ]; then
+        echo "  Downloading native Rust SIMD binary for blink.cmp..."
+        mkdir -p "$BLINK_TARGET"
+        curl -fsSL -o "$BLINK_TARGET/libblink_cmp_fuzzy.so" "https://github.com/Saghen/blink.cmp/releases/download/v1.10.2/x86_64-unknown-linux-gnu.so" 2>/dev/null || true
+        chmod +x "$BLINK_TARGET/libblink_cmp_fuzzy.so" 2>/dev/null || true
+    fi
 else
     echo "  Neovim not yet installed; skipping headless plugin bootstrap."
 fi
@@ -306,6 +344,7 @@ echo "[7/7] Verifying User Audio & System Daemons..."
 if command -v systemctl >/dev/null 2>&1; then
     if [ "$TARGET_USER" = "$(whoami)" ]; then
         systemctl --user enable --now pipewire pipewire-pulse wireplumber 2>/dev/null || true
+        systemctl --user enable --now wayscriber 2>/dev/null || true
     fi
 fi
 

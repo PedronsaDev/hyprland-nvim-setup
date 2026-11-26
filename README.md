@@ -7,7 +7,8 @@ Features:
 - **Waybar** & **Fuzzel** / **Wofi** application launcher
 - **Alacritty** (with **Kitty** & **Foot** support)
 - **ZSH** (Oh-My-Zsh + Powerlevel10k + plugins)
-- **Neovim** (Modern IDE with Lazy.nvim, LSP, Treesitter, Mason, Rustaceanvim, Crates)
+- **Neovim** (Modern IDE with Lazy.nvim, LSP, Treesitter, Mason, Rustaceanvim, OmniSharp C#/Unity, Crates)
+- **Unity Engine Integration** (Hyprland window rules, single-instance Neovim launcher, decompiled source navigation)
 - **Centralized Theme Engine** (`apply_theme.py` syncing colors across all desktop components)
 - **Yazi**, **Btop**, **Dunst**, and **Adwaita** cursor
 
@@ -105,6 +106,42 @@ sudo pacman -S --needed greetd greetd-tuigreet
 # Enable greetd
 sudo systemctl enable greetd.service
 ```
+
+---
+
+## 🎮 Unity Engine Integration & Workflow
+
+This setup provides out-of-the-box support for developing with Unity on Hyprland:
+
+### 1. Hyprland Window Rules
+Modal dialogs (Color Picker, Project Settings, Preferences, "Hold On", "Importing...") and Unity Hub are automatically set to float to prevent XWayland tiling bugs.
+
+### 2. Neovim C# & Unity Intellisense
+- **OmniSharp**: Managed via Mason with Roslyn analyzers and autocomplete enabled.
+- **Decompiled Source Navigation**: Powered by `omnisharp-extended-lsp.nvim`. Pressing `grd` or `<F12>` on Unity types (`MonoBehaviour`, `Transform`, `GameObject`) decompiles the underlying `UnityEngine.dll` on the fly.
+- **Autoformatting**: `csharpier` integrated with `conform.nvim` (`<leader>f` or format-on-save).
+
+### 3. Unity External Script Editor Setup
+To open scripts from Unity directly in Neovim without spawning a new terminal window every time:
+
+1. In Unity, open **Edit > Preferences > External Tools**.
+2. Set **External Script Editor** to:
+   ```text
+   /home/pedronsa/.local/bin/unity-nvim
+   ```
+   *(or browse to `~/.local/bin/unity-nvim`)*
+3. Set **External Script Editor Args** to:
+   ```text
+   "$(File)" $(Line) $(Column)
+   ```
+4. Under **Generate .csproj files for**, check:
+   - [x] Embedded packages
+   - [x] Local packages
+   - [x] Git packages
+   - [x] Built-in packages
+5. Click **Regenerate project files**.
+
+Double-clicking any C# script or console error in Unity will now open or focus your existing Neovim buffer at the exact line and column!
 
 ---
 

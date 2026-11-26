@@ -14,7 +14,7 @@ hl.monitor({
 
 -- SET VERTICAL
 hl.monitor({
-	output = "DP-6",
+	output = "DP-5",
 	mode = "1920x1080@60.00",
 	position = "-1080x-550",
 	scale = 1,
@@ -23,7 +23,7 @@ hl.monitor({
 
 -- SET TERCIARY
 hl.monitor({
-	output = "DP-5",
+	output = "DP-6",
 	mode = "1920x1080@60.00",
 	position = "auto-right",
 	scale = 1,
@@ -32,13 +32,13 @@ hl.monitor({
 -- WORKSPACES TO MONITORS
 hl.workspace_rule({
 	workspace = "1",
-	monitor = "DP-5",
+	monitor = "DP-6",
 	default = true,
 })
 
 hl.workspace_rule({
 	workspace = "2",
-	monitor = "DP-6",
+	monitor = "DP-5",
 	default = true,
 })
 

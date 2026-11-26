@@ -52,8 +52,16 @@ return {
           -- Start treesitter highlight engine on buffer
           vim.treesitter.start(buf, language)
 
-          -- Enable treesitter based smart indentation
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          -- Enable treesitter based smart indentation (use dedicated GetCSIndent for C#)
+          if filetype == 'cs' then
+            vim.bo[buf].indentexpr = 'GetCSIndent(v:lnum)'
+            vim.bo[buf].shiftwidth = 4
+            vim.bo[buf].tabstop = 4
+            vim.bo[buf].softtabstop = 4
+            vim.bo[buf].expandtab = true
+          else
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
     end,

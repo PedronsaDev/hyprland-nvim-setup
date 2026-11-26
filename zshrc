@@ -121,3 +121,7 @@ source ~/powerlevel10k/powerlevel10k.zsh-theme
 export PATH="$PATH:$HOME/.local/bin"
 
 
+
+# Unity CLI & .NET Tools
+case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+case ":${PATH}:" in *:"$HOME/.dotnet/tools":*) ;; *) export PATH="$PATH:$HOME/.dotnet/tools" ;; esac

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# Unity External Script Editor Launcher for Neovim (Hyprland / Linux)
+# ==============================================================================
+# Reuses an active Neovim session via Unix socket so double-clicking scripts or
+# console errors in Unity opens tabs/buffers in the existing instance instead of
+# spawning dozens of terminal windows.
+# ==============================================================================
+
+SOCKET="/tmp/nvim-unity.pipe"
+FILE="$1"
+LINE="${2:-1}"
+COL="${3:-1}"
+
+# Strip surrounding quotes if Unity passed them
+FILE="${FILE%\"}"
+FILE="${FILE#\"}"
+
+# Terminal selection priority: Alacritty -> Kitty -> Foot -> xterm
+if command -v alacritty >/dev/null 2>&1; then
+    TERM_CMD=("alacritty" "--class" "Alacritty" "-e")
+elif command -v kitty >/dev/null 2>&1; then
+    TERM_CMD=("kitty" "--class" "kitty" "-e")
+elif command -v foot >/dev/null 2>&1; then
+    TERM_CMD=("foot" "-a" "foot")
+else
+    TERM_CMD=("xterm" "-e")
+fi
+
+# Check if an active Neovim server is listening on the socket
+if [ -S "$SOCKET" ]; then
+    if nvim --server "$SOCKET" --remote-expr "1" >/dev/null 2>&1; then
+        if [ -n "$FILE" ]; then
+            # Escape path for Neovim command line
+            ESCAPED_FILE=$(printf '%s' "$FILE" | sed "s/'/''/g")
+            nvim --server "$SOCKET" --remote-send "<Esc>:edit ${ESCAPED_FILE}<CR>:${LINE}<CR>0${COL}|"
+        fi
+        # Focus the terminal window in Hyprland
+        if command -v hyprctl >/dev/null 2>&1; then
+            hyprctl dispatch focuswindow "class:^(Alacritty|kitty|foot)$" >/dev/null 2>&1 || true
+        fi
+        exit 0
+    else
+        # Stale socket cleanup
+        rm -f "$SOCKET"
+    fi
+fi
+
+# No active instance found: start new terminal running Neovim as server
+if [ -n "$FILE" ]; then
+    "${TERM_CMD[@]}" nvim --listen "$SOCKET" "+call cursor($LINE, $COL)" "$FILE" &
+else
+    "${TERM_CMD[@]}" nvim --listen "$SOCKET" &
+fi

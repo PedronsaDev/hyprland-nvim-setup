@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+# ==============================================================================
+# Wayscriber Toggle Helper for Hyprland / Wayland
+# ==============================================================================
+# Ensures the Wayscriber daemon is running, then toggles the screen overlay.
+# Pass '--freeze' to start overlay in freeze-screen mode.
+# ==============================================================================
+
+MODE_ARG="$1"
+
+# If daemon is running, daemon-toggle is fast and lightweight (<10ms)
+if wayscriber --daemon-toggle $MODE_ARG 2>/dev/null; then
+    exit 0
+fi
+
+# Daemon was not running; start via user service or fallback to background process
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user start wayscriber.service 2>/dev/null || wayscriber --daemon &
+else
+    wayscriber --daemon &
+fi
+
+# Give daemon a brief moment to bind its socket
+sleep 0.25
+wayscriber --daemon-toggle $MODE_ARG

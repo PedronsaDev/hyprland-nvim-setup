@@ -15,8 +15,12 @@ return {
       { 'j-hui/fidget.nvim', opts = {} },
     },
     config = function()
-      -- Set up beautiful, clean diagnostics signs
+      -- Set up beautiful, clean diagnostics signs & inline virtual text
       vim.diagnostic.config({
+        virtual_text = {
+          prefix = '●',
+          spacing = 4,
+        },
         signs = {
           text = {
             [vim.diagnostic.severity.ERROR] = ' ',
@@ -24,6 +28,10 @@ return {
             [vim.diagnostic.severity.INFO] = ' ',
             [vim.diagnostic.severity.HINT] = ' ',
           },
+        },
+        float = {
+          border = 'single',
+          source = 'always',
         },
       })
       -- Define sharp borders for LSP floating windows without using deprecated vim.lsp.with
@@ -39,6 +47,59 @@ return {
         config = config or {}
         config.border = 'single'
         return orig_sig(err, result, ctx, config)
+      end
+
+      -- Suppress false-positive Unity warnings (unused event methods & serialized fields)
+      local ignored_unity_codes = {
+        ['IDE0051'] = true, -- Private member is unused (Awake, Start, Update, OnCollisionEnter, etc.)
+        ['IDE0052'] = true, -- Private member is unread/unwritten
+        ['IDE0044'] = true, -- Make field readonly (serialized fields)
+        ['CS0169'] = true,  -- Field is never used (serialized fields)
+        ['CS0414'] = true,  -- Field is assigned but its value is never used
+        ['IDE0130'] = true, -- Namespace does not match folder structure (Unity package/folder convention)
+      }
+
+      -- 1) Push diagnostics (textDocument/publishDiagnostics)
+      local orig_publish = vim.lsp.handlers['textDocument/publishDiagnostics']
+      vim.lsp.handlers['textDocument/publishDiagnostics'] = function(err, result, ctx, config)
+        if result and result.diagnostics then
+          local filtered = {}
+          for _, diag in ipairs(result.diagnostics) do
+            if not (diag.code and ignored_unity_codes[tostring(diag.code)]) then
+              table.insert(filtered, diag)
+            end
+          end
+          result.diagnostics = filtered
+        end
+        return orig_publish(err, result, ctx, config)
+      end
+
+      -- 2) Pull diagnostics (textDocument/diagnostic handled by vim.lsp.diagnostic.on_diagnostic in Neovim 0.10+)
+      local orig_on_diagnostic = vim.lsp.diagnostic.on_diagnostic
+      vim.lsp.diagnostic.on_diagnostic = function(error, result, ctx)
+        if result and result.items then
+          local filtered = {}
+          for _, diag in ipairs(result.items) do
+            if not (diag.code and ignored_unity_codes[tostring(diag.code)]) then
+              table.insert(filtered, diag)
+            end
+          end
+          result.items = filtered
+        end
+        if result and result.relatedDocuments then
+          for _, related_result in pairs(result.relatedDocuments) do
+            if related_result and related_result.items then
+              local filtered = {}
+              for _, diag in ipairs(related_result.items) do
+                if not (diag.code and ignored_unity_codes[tostring(diag.code)]) then
+                  table.insert(filtered, diag)
+                end
+              end
+              related_result.items = filtered
+            end
+          end
+        end
+        return orig_on_diagnostic(error, result, ctx)
       end
 
       -- Autocmd on LspAttach
@@ -81,6 +142,7 @@ return {
             map('<C-F12>', vim.lsp.buf.implementation, '[G]oto [I]mplementation (Rider)')
             map('grt', vim.lsp.buf.type_definition, '[G]oto [T]ype Definition')
           end
+
 
           -- Highlight symbols under cursor
           if client and client:supports_method('textDocument/documentHighlight', buf) then
@@ -161,16 +223,18 @@ return {
             Lua = {},
           },
         },
+        roslyn_ls = {},
       }
 
       -- Set up Mason installer
       local ensure_installed = vim.tbl_keys(servers or {})
-      local manual_servers = { cmake = true }
+      local manual_servers = { cmake = true, roslyn_ls = true }
       ensure_installed = vim.tbl_filter(function(server) return not manual_servers[server] end, ensure_installed)
       vim.list_extend(ensure_installed, {
         'clang-format',
         'stylua',
         'taplo',
+        'csharpier',
       })
 
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
@@ -220,6 +284,7 @@ return {
         cpp = { 'clang-format' },
         rust = { 'rustfmt', lsp_format = 'fallback' },
         toml = { 'taplo', lsp_format = 'fallback' },
+        cs = { 'csharpier', lsp_format = 'fallback' },
       },
       formatters = {
         ['clang-format'] = {

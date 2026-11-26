@@ -15,5 +15,6 @@ _G.reload_waybar = "pkill waybar; waybar &"
 _G.printSc = "hyprshot -m region --clipboard-only"
 _G.uFm = "yazi"
 _G.powermenu = (os.getenv("HOME") or "") .. "/.config/hypr/scripts/powermenu.sh"
+_G.wayscriber = (os.getenv("HOME") or "") .. "/.local/bin/wayscriber-toggle"
 _G.mainMod = "SUPER"
 

@@ -1,0 +1,22 @@
+root = true
+
+[*.cs]
+# ------------------------------------------------------------------------------
+# Unity C# Roslyn Diagnostics Configuration
+# ------------------------------------------------------------------------------
+
+# Unity Event Functions (Awake, Start, Update, FixedUpdate, OnEnable, OnDestroy, etc.)
+# Unity calls these via native engine reflection / message dispatch.
+dotnet_diagnostic.IDE0051.severity = none # Suppress "Private member is unused"
+dotnet_diagnostic.IDE0052.severity = none # Suppress "Private member is never read/written"
+
+# Unity Serialized Fields ([SerializeField] or public Inspector fields)
+# Unity deserializes and assigns these at runtime from the inspector or scene asset.
+dotnet_diagnostic.IDE0044.severity = none # Suppress "Make field readonly"
+dotnet_diagnostic.CS0169.severity = none  # Suppress "Field is never used"
+dotnet_diagnostic.CS0414.severity = none  # Suppress "Field is assigned but its value is never used"
+dotnet_diagnostic.CS8618.severity = none  # Suppress "Non-nullable field must contain a non-null value"
+
+# Unity Folder Structure vs Namespaces
+# Assets/Plugins and Packages often deviate from exact C# root folder namespaces.
+dotnet_diagnostic.IDE0130.severity = none # Suppress "Namespace does not match folder structure"
