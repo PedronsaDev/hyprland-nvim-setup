@@ -1,17 +1,39 @@
--- C++ and CMake Specific Configurations
--- Sets up CMake integration, debugging via codelldb, and debug UI extensions
+-- C++ / CMake & Multi-Language Debugging (C++ codelldb + C# netcoredbg)
+-- Lazy-loaded by filetype and keymaps for instant Neovim startup.
 
 return {
   -- CMake Integration (cmake-tools)
   {
     'Civitasv/cmake-tools.nvim',
+    ft = { 'c', 'cpp', 'objc', 'objcpp', 'cmake' },
+    cmd = {
+      'CMakeGenerate',
+      'CMakeBuild',
+      'CMakeSelectBuildType',
+      'CMakeSelectBuildTarget',
+      'CMakeSelectLaunchTarget',
+      'CMakeLaunchArgs',
+      'CMakeRun',
+      'CMakeDebug',
+      'CMakeRunTest',
+      'CMakeClean',
+      'CMakeQuickStart',
+    },
     dependencies = { 'nvim-lua/plenary.nvim', 'nvim-telescope/telescope.nvim' },
     opts = {
+      cmake_use_preset = true,
       cmake_regenerate_on_save = true,
       cmake_generate_options = { '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON' },
       cmake_build_directory = 'build/${variant:buildType}',
       cmake_compile_commands_options = {
         action = 'soft_link', -- Link compile_commands.json to workspace root so clangd finds it
+      },
+      cmake_dap_configuration = {
+        name = 'cpp',
+        type = 'codelldb',
+        request = 'launch',
+        stopOnEntry = false,
+        runInTerminal = true,
       },
     },
     keys = {
@@ -21,13 +43,14 @@ return {
       { '<leader>cT', '<cmd>CMakeSelectBuildTarget<CR>', desc = 'CMake: Select Build Target' },
       { '<leader>cL', '<cmd>CMakeLaunchArgs<CR>', desc = 'CMake: Set Run Args' },
       { '<leader>cr', '<cmd>CMakeRun<CR>', desc = 'CMake: Run' },
+      { '<leader>cd', '<cmd>CMakeDebug<CR>', desc = 'CMake: Debug Target (codelldb)' },
       { '<leader>cR', '<cmd>CMakeRunTest<CR>', desc = 'CMake: Test (ctest)' },
       { '<leader>cC', '<cmd>CMakeClean<CR>', desc = 'CMake: Clean' },
       { '<leader>cS', '<cmd>CMakeQuickStart<CR>', desc = 'CMake: Quick Start' },
     },
   },
 
-  -- Debugger Support (nvim-dap)
+  -- Debugger Support (nvim-dap for C/C++ via codelldb & C#/.NET via netcoredbg)
   {
     'mfussenegger/nvim-dap',
     dependencies = {
@@ -57,7 +80,7 @@ return {
 
       require('mason-nvim-dap').setup {
         automatic_installation = true,
-        ensure_installed = { 'codelldb' },
+        ensure_installed = { 'codelldb', 'netcoredbg' },
         handlers = {
           function(config) require('mason-nvim-dap').default_setup(config) end,
         },
@@ -93,7 +116,7 @@ return {
         return input == '' and {} or vim.split(input, ' +')
       end
 
-      -- C/C++ Config
+      -- C/C++ Config (codelldb)
       dap.configurations.cpp = {
         {
           name = 'Launch',
@@ -114,12 +137,32 @@ return {
         },
       }
       dap.configurations.c = dap.configurations.cpp
+
+      -- C# / .NET Config (netcoredbg)
+      dap.configurations.cs = {
+        {
+          name = 'Launch .NET DLL (netcoredbg)',
+          type = 'coreclr',
+          request = 'launch',
+          program = function()
+            return vim.fn.input('Path to dll: ', vim.fn.getcwd() .. '/bin/Debug/', 'file')
+          end,
+          cwd = '${workspaceFolder}',
+        },
+        {
+          name = 'Attach to Process (netcoredbg)',
+          type = 'coreclr',
+          request = 'attach',
+          processId = require('dap.utils').pick_process,
+        },
+      }
     end,
   },
 
   -- Inline virtual text for debugged variables
   {
     'theHamsta/nvim-dap-virtual-text',
+    lazy = true,
     dependencies = { 'mfussenegger/nvim-dap' },
     opts = {
       commented = true,

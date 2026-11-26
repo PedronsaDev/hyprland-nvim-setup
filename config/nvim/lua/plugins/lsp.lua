@@ -108,6 +108,8 @@ return {
           map('gra', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
           map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
           map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+          map('grc', vim.lsp.buf.incoming_calls, '[C]all Hierarchy (Incoming)')
+          map('grC', vim.lsp.buf.outgoing_calls, '[C]all Hierarchy (Outgoing)')
 
           -- Telescope-based LSP mappings (if telescope is loaded)
           local has_telescope, builtin = pcall(require, 'telescope.builtin')
@@ -157,13 +159,18 @@ return {
           -- Inlay hints toggle
           if client and client:supports_method('textDocument/inlayHint', buf) then
             map('<leader>th', function()
-              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = buf })
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = buf }, { bufnr = buf })
             end, '[T]oggle Inlay [H]ints')
+          end
+
+          -- Native Neovim 0.12 CodeLens (use built-in `grx` to run lens under cursor)
+          if client and client:supports_method('textDocument/codeLens', buf) then
+            vim.lsp.codelens.enable(true, { bufnr = buf })
           end
         end,
       })
 
-      -- Supported servers configuration
+      -- Supported servers configuration (C# Roslyn is managed lazily by roslyn.nvim in plugins/csharp.lua)
       local servers = {
         clangd = {
           cmd = {
@@ -172,14 +179,20 @@ return {
             '--clang-tidy',
             '--header-insertion=iwyu',
             '--completion-style=detailed',
+            '--all-scopes-completion',
+            '--pch-storage=memory',
             '--function-arg-placeholders',
             '--fallback-style={BasedOnStyle: LLVM, IndentWidth: 4, TabWidth: 4, UseTab: Never}',
+          },
+          capabilities = {
+            offsetEncoding = { 'utf-16' },
           },
           init_options = {
             usePlaceholders = true,
             completeUnimported = true,
+            clangdFileStatus = true,
           },
-          },
+        },
         cmake = {},
         taplo = {},
         lua_ls = {
@@ -209,12 +222,11 @@ return {
             Lua = {},
           },
         },
-        roslyn_ls = {},
       }
 
       -- Set up Mason installer
       local ensure_installed = vim.tbl_keys(servers or {})
-      local manual_servers = { cmake = true, roslyn_ls = true }
+      local manual_servers = { cmake = true }
       ensure_installed = vim.tbl_filter(function(server) return not manual_servers[server] end, ensure_installed)
       vim.list_extend(ensure_installed, {
         'clang-format',
@@ -234,6 +246,9 @@ return {
       if has_blink then
         capabilities = blink.get_lsp_capabilities(capabilities)
       end
+
+      -- Share capabilities globally across all servers (including lazy-loaded roslyn.nvim)
+      vim.lsp.config('*', { capabilities = capabilities })
 
       for name, server in pairs(servers) do
         if name ~= 'cmake' or vim.fn.executable 'cmake-language-server' == 1 then

@@ -7,7 +7,7 @@ return {
   {
     'mrcjkb/rustaceanvim',
     version = '^9',
-    lazy = false,
+    ft = { 'rust' },
     init = function()
       -- Configure rustaceanvim before it loads
       vim.g.rustaceanvim = {

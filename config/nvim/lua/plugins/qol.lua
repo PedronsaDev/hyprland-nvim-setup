@@ -3,14 +3,9 @@
 
 return {
   -- Guess indentation settings automatically (Guess-indent)
+  -- Note: Commenting (gc/gcc) and incremental selection (an/in) are built into Neovim 0.12+
   {
     'NMAC427/guess-indent.nvim',
-    opts = {},
-  },
-
-  -- Commenting helper (Comment.nvim)
-  {
-    'numToStr/Comment.nvim',
     opts = {},
   },
 
@@ -100,7 +95,7 @@ return {
     dependencies = { 'nvim-telescope/telescope.nvim' },
     opts = {
       detection_methods = { 'pattern' },
-      patterns = { '.git', 'compile_commands.json', 'CMakeLists.txt', 'Makefile', 'meson.build' },
+      patterns = { '.git', '*.sln', '*.csproj', 'ProjectSettings', 'compile_commands.json', 'CMakeLists.txt', 'Makefile', 'meson.build' },
       silent_chdir = false,
     },
     config = function(_, opts)
@@ -112,13 +107,22 @@ return {
     },
   },
 
-  -- Interactive find and replace (Spectre)
+  -- Fast interactive search and replace (Grug-Far, replaces nvim-spectre)
   {
-    'nvim-pack/nvim-spectre',
-    cmd = 'Spectre',
-    dependencies = { 'nvim-lua/plenary.nvim' },
+    'MagicDuck/grug-far.nvim',
+    cmd = 'GrugFar',
+    opts = {
+      headerMaxWidth = 80,
+    },
     keys = {
-      { '<leader>sR', function() require('spectre').open() end, desc = 'Search & Replace (Spectre)' },
+      {
+        '<leader>sR',
+        function()
+          require('grug-far').open({ transient = true })
+        end,
+        mode = { 'n', 'x' },
+        desc = '[S]earch & [R]eplace (Grug-Far)',
+      },
     },
   },
 

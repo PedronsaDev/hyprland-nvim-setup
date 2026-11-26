@@ -115,6 +115,7 @@ export EDITOR="nvim"
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 source ~/powerlevel10k/powerlevel10k.zsh-theme
 
-# Local binaries, Unity CLI & .NET Tools
+# Local binaries, Unity CLI, .NET & Cargo Tools
 case ":${PATH}:" in *:"$HOME/.local/bin":*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 case ":${PATH}:" in *:"$HOME/.dotnet/tools":*) ;; *) export PATH="$PATH:$HOME/.dotnet/tools" ;; esac
+case ":${PATH}:" in *:"$HOME/.cargo/bin":*) ;; *) export PATH="$PATH:$HOME/.cargo/bin" ;; esac

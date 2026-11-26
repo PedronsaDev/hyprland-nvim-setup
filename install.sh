@@ -311,9 +311,10 @@ fi
 
 # Install .NET tools for C# and Unity support
 if command -v dotnet >/dev/null 2>&1; then
-    echo "  Installing/Updating .NET development tools (roslyn-language-server, csharpier)..."
+    echo "  Installing/Updating .NET development tools (roslyn-language-server, csharpier, EasyDotnet)..."
     dotnet tool install -g roslyn-language-server --prerelease 2>/dev/null || dotnet tool update -g roslyn-language-server --prerelease 2>/dev/null || true
     dotnet tool install -g csharpier 2>/dev/null || dotnet tool update -g csharpier 2>/dev/null || true
+    dotnet tool install -g EasyDotnet 2>/dev/null || dotnet tool update -g EasyDotnet 2>/dev/null || true
 fi
 
 # ------------------------------------------------------------------------------
