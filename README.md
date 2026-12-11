@@ -3,7 +3,7 @@
 Custom, reproducible desktop workstation configuration for Arch Linux / CachyOS.
 
 Features:
-- **Hyprland 0.57+** (native modular Lua configuration)
+- **Hyprland 0.57+** (native modular Lua configuration, **Hypridle** + **Hyprlock** AFK lock screen)
 - **Waybar** & **Fuzzel** / **Wofi** application launcher
 - **Alacritty** (with **Kitty** & **Foot** support)
 - **ZSH** (Oh-My-Zsh + Powerlevel10k + plugins)
@@ -64,7 +64,7 @@ cd ~/hyprland-nvim-setup
 | :--- | :--- |
 | **System Packages** | Hyprland ecosystem, audio stack (`pipewire`, `wireplumber`), Wayland portals, fonts (`Terminess`, `JetBrains Mono`, `Meslo`), tools (`ripgrep`, `fd`, `fzf`, `yazi`, `btop`, `neovim`), apps (`firefox`, `dolphin`, `discord`) |
 | **Shell & Terminal** | Oh-My-Zsh, Powerlevel10k prompt, `zsh-autosuggestions`, `zsh-syntax-highlighting`, sets ZSH as default shell |
-| **Dotfiles Symlinks** | Symlinks `~/.config/{hypr,waybar,wofi,nvim,alacritty,yazi,dunst,fontconfig,fuzzel,btop,kitty,foot,wayscriber}` and `~/.zshrc`, `~/.p10k.zsh` |
+| **Dotfiles Symlinks** | Symlinks `~/.config/{hypr,waybar,wofi,nvim,alacritty,yazi,dunst,fontconfig,fuzzel,btop,kitty,foot,wayscriber,clangd}` and `~/.zshrc`, `~/.p10k.zsh` |
 | **Theme Engine** | Runs `apply_theme.py` to regenerate styles and color schemes from `theme.json` |
 | **Fonts & Cursor** | Rebuilds font cache (`fc-cache -f`) and sets Adwaita cursor |
 | **Neovim Plugins** | Headless bootstrap of all Neovim plugins via `Lazy! sync` |

@@ -539,6 +539,32 @@ theme[process_end]="{red}"
         with open(btop_conf, "w") as f:
             f.write('color_theme = "theme"\n')
 
+def generate_hyprlock_theme(theme):
+    template_path = os.path.join(CONFIG_DIR, "hypr", "utilities", "hyprlock.conf.template")
+    if os.path.exists(template_path):
+        with open(template_path, "r") as f:
+            template = string.Template(f.read())
+
+        hyprlock_vars = {
+            "name": theme.get("name", "custom"),
+            "background": theme["background"],
+            "background_alt": theme.get("background_alt", theme["background"]),
+            "foreground": theme["foreground"],
+            "accent": theme["accent"],
+            "muted": theme["muted"],
+            "red": theme["red"],
+            "green": theme["green"],
+            "yellow": theme["yellow"],
+            "blue": theme["blue"],
+            "magenta": theme["magenta"],
+            "cyan": theme["cyan"],
+        }
+
+        output = template.safe_substitute(hyprlock_vars)
+
+        with open(os.path.join(CONFIG_DIR, "hypr", "utilities", "hyprlock.conf"), "w") as f:
+            f.write(output)
+
 import shutil
 
 def reload_apps():
@@ -566,6 +592,7 @@ if __name__ == "__main__":
     generate_kde_theme(theme)
     generate_qt_theme(theme)
     generate_btop_theme(theme)
+    generate_hyprlock_theme(theme)
     reload_apps()
     print("Theme applied successfully!")
 
