@@ -38,7 +38,7 @@ return {
     ---@type blink.cmp.Config
     opts = {
       keymap = {
-        preset = 'default',
+        preset = 'super-tab',
       },
 
       appearance = {
@@ -82,7 +82,8 @@ return {
           copilot = {
             name = 'copilot',
             module = 'blink-cmp-copilot',
-            score_offset = 100,
+            -- Rank below LSP so clangd/LSP completions (with auto-imports/includes) win on <Tab>
+            score_offset = -5,
             async = true,
             min_keyword_length = 2,
           },

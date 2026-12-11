@@ -141,6 +141,9 @@ if [ "$SKIP_PACKAGES" = false ]; then
             # Bluetooth (Optional/Standard)
             bluez
             bluez-utils
+
+            # Hardware & RGB Control
+            openrgb
         )
 
         echo "Refreshing database and installing required packages via pacman..."
@@ -240,8 +243,8 @@ if [ -f "$DOTFILES_DIR/p10k.zsh" ]; then
     ln -sf "$DOTFILES_DIR/p10k.zsh" "$TARGET_HOME/.p10k.zsh"
 fi
 
-# Symlink .config folders (Hyprland, Waybar, Wofi, Alacritty, Neovim, Dunst, Yazi, Fontconfig, Fuzzel, Btop, Kitty, Foot, Wayscriber)
-FOLDERS=("hypr" "waybar" "wofi" "nvim" "alacritty" "yazi" "dunst" "fontconfig" "fuzzel" "btop" "kitty" "foot" "wayscriber")
+# Symlink .config folders (Hyprland, Waybar, Wofi, Neovim, Alacritty, Dunst, Yazi, Fontconfig, Fuzzel, Btop, Kitty, Foot, Wayscriber, Clangd)
+FOLDERS=("hypr" "waybar" "wofi" "nvim" "alacritty" "yazi" "dunst" "fontconfig" "fuzzel" "btop" "kitty" "foot" "wayscriber" "clangd")
 
 for folder in "${FOLDERS[@]}"; do
     if [ -d "$DOTFILES_DIR/config/$folder" ]; then

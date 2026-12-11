@@ -167,6 +167,86 @@ return {
           if client and client:supports_method('textDocument/codeLens', buf) then
             vim.lsp.codelens.enable(true, { bufnr = buf })
           end
+
+          -- Clangd: Auto-add missing #includes across the current C/C++ buffer
+          if client and client.name == 'clangd' then
+            map('<leader>ci', function()
+              local diagnostics = vim.diagnostic.get(buf)
+              local lsp_diags = {}
+              for _, d in ipairs(diagnostics) do
+                local lsp_diag = d.user_data and d.user_data.lsp
+                if lsp_diag then
+                  table.insert(lsp_diags, lsp_diag)
+                end
+              end
+
+              if #lsp_diags == 0 then
+                vim.notify('No missing includes found', vim.log.levels.INFO, { title = 'clangd' })
+                return
+              end
+
+              local last_line = vim.api.nvim_buf_line_count(buf) - 1
+              local last_col = #(vim.api.nvim_buf_get_lines(buf, last_line, last_line + 1, false)[1] or '')
+              local params = {
+                textDocument = vim.lsp.util.make_text_document_params(buf),
+                range = {
+                  start = { line = 0, character = 0 },
+                  ['end'] = { line = last_line, character = last_col },
+                },
+                context = {
+                  diagnostics = lsp_diags,
+                  only = { 'quickfix' },
+                },
+              }
+
+              client:request('textDocument/codeAction', params, function(err, actions)
+                if err or not actions or #actions == 0 then
+                  vim.notify('No missing include fixes available', vim.log.levels.INFO, { title = 'clangd' })
+                  return
+                end
+
+                -- 1) Fix undeclared-symbol includes first (e.g. "Include <utility> for symbol std::exchange")
+                -- so clangd error-recovery doesn't pull in internal headers via IncludeCleaner
+                local combined_changes = {}
+                local seen_edits = {}
+                local include_fixes = 0
+
+                for _, action in ipairs(actions) do
+                  local title = action.title or ''
+                  if title:match('^Include [<"][^>"]+[>"]') and action.edit and action.edit.changes then
+                    for uri, edits in pairs(action.edit.changes) do
+                      combined_changes[uri] = combined_changes[uri] or {}
+                      for _, edit in ipairs(edits) do
+                        local key = uri .. '\0' .. (edit.newText or '')
+                        if not seen_edits[key] then
+                          seen_edits[key] = true
+                          table.insert(combined_changes[uri], edit)
+                          include_fixes = include_fixes + 1
+                        end
+                      end
+                    end
+                  end
+                end
+
+                if include_fixes > 0 then
+                  vim.lsp.util.apply_workspace_edit({ changes = combined_changes }, client.offset_encoding)
+                  vim.notify(('Added %d missing include(s)'):format(include_fixes), vim.log.levels.INFO, { title = 'clangd' })
+                  return
+                end
+
+                -- 2) Otherwise apply clangd IncludeCleaner's bulk "add all missing includes" action
+                for _, action in ipairs(actions) do
+                  if action.title == 'add all missing includes' and action.edit then
+                    vim.lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
+                    vim.notify('Added all missing includes', vim.log.levels.INFO, { title = 'clangd' })
+                    return
+                  end
+                end
+
+                vim.notify('No missing include fixes available', vim.log.levels.INFO, { title = 'clangd' })
+              end, buf)
+            end, 'Clangd: Fix Missing [I]ncludes')
+          end
         end,
       })
 

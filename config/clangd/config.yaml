@@ -1,0 +1,8 @@
+# Global clangd configuration
+# Enables IncludeCleaner diagnostics and standard library indexing for auto-includes.
+Diagnostics:
+  MissingIncludes: Strict
+  UnusedIncludes: Strict
+
+Index:
+  StandardLibrary: Yes
