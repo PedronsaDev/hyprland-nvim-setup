@@ -51,7 +51,6 @@ hl.config({
 	-- See https://wiki.hypr.land/configuring/layouts/master-layout/
 	master = {
 		allow_small_split = true,
-		special_scale_factor = 0.95,
 		mfact = 0.60,
 		new_status = "slave",
 		new_on_top = false,

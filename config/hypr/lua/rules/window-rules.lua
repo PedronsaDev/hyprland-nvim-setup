@@ -59,3 +59,9 @@ hl.window_rule({
 	},
 	float = true,
 })
+
+-- Special workspace inset (replaces deprecated master.special_scale_factor)
+hl.workspace_rule({
+	workspace = "s[true]",
+	gaps_out = 40,
+})
